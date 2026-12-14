@@ -1,5 +1,7 @@
 #include <stdio.h>
+#include "queue.h"
 #include "sort.h"
+
 
 void SelectionSort(Queue* queue){
     int count = SizeQueue(queue);
