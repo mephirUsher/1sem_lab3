@@ -9,55 +9,41 @@ int push(Queue* queue, int new_inf){
         return 1;
     }
     p->inf = new_inf;
-
-    return PushElem(queue, p);  
-}
-
-int PushElem(Queue* queue, Elem* new_elem){
-    if(new_elem == NULL){
-        return 1;
-    }
-    new_elem->link = NULL;
+    p->link = NULL;
 
     if(queue->BegQ == NULL){
-        queue->BegQ = new_elem;
-        queue->EndQ = new_elem;
+        queue->BegQ = p;
+        queue->EndQ = p;
         return 0;
     }
 
-    queue->EndQ->link = new_elem;
-    queue->EndQ = new_elem;
+    queue->EndQ->link = p;
+    queue->EndQ = p;
 
     return 0;
+  
 }
 
-Elem* PopElem(Queue* queue){
-    if(queue->BegQ == NULL){
-        return NULL;
-    }
+int pop(Queue* queue, int* error){
     Elem* p = queue->BegQ;
-    queue->BegQ = p->link;
+    int result;
+    
+    if(p == NULL){
+        *error = 1;
+        return 1;
+    }
+    
+    *error = 0;
+    result = p->inf;
 
+    queue->BegQ = p->link;
     if(queue->BegQ == NULL){
         queue->EndQ = NULL;
     }
-
-    p->link = NULL;
-    return p;
-}
-
-int pop(Queue* queue, int* value){
-
-    Elem* p = PopElem(queue);
-
-    if(p == NULL){
-        return 1;
-    }
-
-    *value = p->inf;
+    
     free(p);
 
-    return 0;
+    return result;
 }
 
 void printQueue(Queue* queue){
@@ -71,36 +57,17 @@ void printQueue(Queue* queue){
     printf("\n");
 }
 
-int editQueue(Queue* queue, int index, int new_inf){
-    int count = 1;
-    Elem* p = queue->BegQ;
-    
-    while(count < index && p != NULL){      
-        p = p->link;
-        count++;
-    }
-
-    if(p == NULL || count != index){
-        return 1;
-    }
-
-    p->inf = new_inf;
-    return 0;
-}
-
 void clearQueue(Queue *queue){
-    int value;
-    while(queue->BegQ != NULL){
-        pop(queue, &value);
+    int error = 0;
+    while(!error){
+        pop(queue, &error);
     }
 }
 
 int SizeQueue(Queue* queue){
-    
     int count = 0;
     for(Elem* p = queue->BegQ; p != NULL; p = p->link){
         count++;
     }
-
     return count;
 }

@@ -1,30 +1,40 @@
-#include <stdio.h>
 #include "queue.h"
 #include "sort.h"
 
 
-void SelectionSort(Queue* queue){
+int SelectionSort(Queue* queue){
     int count = SizeQueue(queue);
-    Elem* min_elem = NULL;
-    Elem* p = NULL;
+    int min_inf;
+    int current_inf;
+    int error = 0;
     for(int n = count; n > 0; n--){
-        min_elem = PopElem(queue);
+        min_inf = pop(queue, &error);
 
         for(int i = n - 1; i > 0; i--){
-            p = PopElem(queue);
-            if(p->inf < min_elem->inf){
-                PushElem(queue, min_elem);
-                min_elem = p;
+            current_inf = pop(queue, &error);
+
+            if(current_inf < min_inf){
+                if(push(queue, min_inf)){
+                    return 1;
+                };
+                min_inf = current_inf;
                 continue;
             }
-            PushElem(queue,p);
+            if(push(queue,current_inf)){
+                return 1;
+            };
         }
         for(int i = count - n; i > 0; i--){
-            p = PopElem(queue);
-            PushElem(queue, p);     
+            current_inf = pop(queue, &error);
+            if(push(queue, current_inf)){
+                return 1;
+            };     
         }
-        PushElem(queue, min_elem);
+        if(push(queue, min_inf)){
+            return 1;
+        }
         
     }
     
+    return 0;
 }

@@ -1,6 +1,6 @@
 #include "queue.h"
-#include "inout.h"
 #include <stdio.h>
+#include "inout.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <limits.h>
@@ -11,10 +11,6 @@ void SkipLine(FILE* fp){
 
 int ShowFile(FILE* fp){
     int ch = getc(fp);
-    if(ferror(fp)){
-        printf("Ошибка: чтение файла не удалось\n");
-        return 1;
-    }
 
     if(ch == EOF){
         printf("Ошибка: файл пустой\n");
@@ -23,13 +19,7 @@ int ShowFile(FILE* fp){
     while(ch != EOF){
         putc(ch, stdout);
         ch = getc(fp);
-    }  
-
-    if(ferror(fp)){
-        printf("Ошибка: чтение файла не удалось\n");
-        return 1;
-    }
-
+    } 
     return 0;
 }
 
@@ -114,18 +104,24 @@ int WriteInFile(FILE* fp, Queue* queue){
     }
     int count = SizeQueue(queue);
     int error = 0;
-    Elem* p = NULL;
+    int err = 0;
+    int value;
     for(int i = 0; i < count; i++){
-        p = PopElem(queue);
+        value = pop(queue, &err);
 
-        if(fprintf(fp, "%d ", p->inf) < 0){
+        if(fprintf(fp, "%d ", value) < 0){
             error = 1;
         }
 
-        PushElem(queue, p);  
+        if(push(queue, value)){
+            return 1;
+        };
+        
+        if(error){
+            return error;
+        }
     }
 
     fprintf(fp, "\n");
-    return error;
-    
+    return error; 
 }
