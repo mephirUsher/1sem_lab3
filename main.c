@@ -36,17 +36,18 @@ int main(int argc, char *argv[]){
         error = ReadQueue(stdin, &queue);
 
         if(feof(stdin)){
-            clearerr(stdin);
+            clearQueue(&queue);
+            return 0;
         }
 
         if(error){
-            printf("Ошибка: некорректный ввод\n");
+            printf("Ошибка: некорректный ввод последовательности\n");
         } else {
             ch = ' ';
+            printf("Выберите метод сортировки:\n");
+            printf("1 - Сортировка прямым выбором\n");
+            printf("2 - Быстрая сортировка\n");
             while(ch != '1' && ch != '2'){
-                printf("Выберите метод сортировки:\n");
-                printf("1 - Сортировка прямым выбором\n");
-                printf("2 - Быстрая сортировка\n");
 
                 if(scanf(" %c", &ch) == EOF){
                     clearQueue(&queue);
@@ -55,7 +56,7 @@ int main(int argc, char *argv[]){
 
                 SkipLine(stdin);
                 if(ch != '1' && ch != '2'){
-                    printf("Ошибка: повторите ввод\n");
+                    printf("Ошибка: повторите ввод: ");
                 }
 
             }
@@ -72,11 +73,7 @@ int main(int argc, char *argv[]){
                 if(ch == '1'){
                     error = SelectionSort(&queue);
                 } else {
-                    printf("Быстрая сортировка не реализована\n");
-                    fclose(fp);
-                    clearQueue(&queue);        
-                    return 0;
-                    //error = QuickSort(&queue);
+                    error = QuickSort(&queue);
                 }
                 if(error){
                     printf("Ошибка: не удалось отсортировать очередь\n");
@@ -87,10 +84,12 @@ int main(int argc, char *argv[]){
                 error = WriteInFile(fp, &queue); 
             }
             if(fclose(fp) != 0){
-                error = 1;
+                printf("Ошибка: не удалось закрыть файл\n");
+                clearQueue(&queue);
+                return 1;
             }
             if(error){
-                printf("Ошибка: ошибка в записи в файл\n");
+                printf("Ошибка: не удалось записать в файл\n");
                 clearQueue(&queue);
                 return 1;
             }
@@ -101,8 +100,8 @@ int main(int argc, char *argv[]){
         repeat = ' ';
         while(repeat != '1' && repeat != '0'){
             printf("Повторить программу?\n");
-            printf("1 - Да\n");
-            printf("0 - Нет\n");
+            printf("1 - да\n");
+            printf("0 - нет\n");
 
             if(scanf(" %c", &repeat) == EOF){
                 return 0;

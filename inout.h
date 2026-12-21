@@ -1,4 +1,3 @@
-
 void SkipLine();
 int ShowFile(FILE* fp);
 int ReadQueue(FILE* fp, Queue* queue);

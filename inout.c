@@ -25,73 +25,58 @@ int ShowFile(FILE* fp){
 
 int ReadQueue(FILE* fp, Queue* queue){
     int ch = ' ';
-    int value = 0;
-    int sign = 1;
-    char digit[2];
+    char number[12];
     int error = 0;
-    int has_digit = 0;
+    char* end;
+    long long value;
+    int has_number = 0;
+    int length;
     while((ch = getc(fp)) != EOF && ch != '\n'){
         if(ch == ' '){  
             continue;
         }
-        value = 0;
-        sign = 1;
-        has_digit = 0;
 
-        if(ch == '-'){
-            sign = -1;
-        } else if(!isdigit((unsigned char)ch)){
+        length = 0;
+
+        if(ch != '-' && !isdigit(ch)){
             error = 1;
             break;
         }
 
         
-        if(isdigit((unsigned char)ch)){
-            digit[0] = ch;
-            digit[1] = '\0';
-            value = sign * atoi(digit);
-            has_digit = 1;
-        }
-        
-        while((ch = getc(fp)) != EOF && ch != '\n' && isdigit((unsigned char)ch)){
-            digit[0] = ch;  
-            digit[1] = '\0';
-            if((sign == 1 && value > (INT_MAX - atoi(digit)) / 10) ||
-                (sign == -1 && value < (INT_MIN + atoi(digit)) / 10)){
+        while(ch != EOF && ch != '\n' && ch != ' '){
+            if(length >= 11){
                 error = 1;
-                break;          
+                break;
             }
-            value = value*10 + sign * atoi(digit);
-            has_digit = 1;
+
+            number[length] = ch;
+            length++;
+            ch = getc(fp); 
         }   
         if(error){
             break;
-
         }
 
-        if(ch != ' ' && ch != '\n' && ch != EOF){
+        number[length] = '\0';
+        value = strtoll(number,&end,10);
+        if(value < INT_MIN || value > INT_MAX || end != &number[length]){
             error = 1;
             break;
         }
-
-        if(!has_digit){
+        if(push(queue,(int)value)){
             error = 1;
             break;
         }
-        if(push(queue, value) != 0){
-            error = 1;
-            break;
-        }
+        has_number = 1;
         if(ch == '\n' || ch == EOF){
             break;
         }
-        
     }
-    if(ch != '\n'){
+    if(ch != '\n' && ch != EOF){
         SkipLine(fp);
     }
-
-    if(error || SizeQueue(queue) == 0 || ferror(fp)){
+    if(error || !has_number){
         clearQueue(queue);
         return 1;
     }
@@ -102,26 +87,30 @@ int WriteInFile(FILE* fp, Queue* queue){
     if(fp == NULL){
         return 1;
     }
-    int count = SizeQueue(queue);
+    Queue temp = {NULL,NULL};
     int error = 0;
-    int err = 0;
+    int error_pop = 0;
     int value;
-    for(int i = 0; i < count; i++){
-        value = pop(queue, &err);
+    while(1){
+        value = pop(queue, &error_pop);
+        if(error_pop){
+            break;
+        }
 
-        if(fprintf(fp, "%d ", value) < 0){
+        if(!error && fprintf(fp, "%d ", value) < 0){
             error = 1;
         }
 
-        if(push(queue, value)){
+        if(push(&temp, value)){
+            clearQueue(&temp);
             return 1;
         };
-        
-        if(error){
-            return error;
-        }
-    }
 
+    }
+    if(MergeQueue(&temp, queue)){
+        clearQueue(&temp);
+        return 1;
+    }
     fprintf(fp, "\n");
     return error; 
 }

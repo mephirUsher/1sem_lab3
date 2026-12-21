@@ -1,5 +1,4 @@
 #include <stdlib.h>
-#include <stdio.h>
 #include "queue.h"
 
 int push(Queue* queue, int new_inf){
@@ -46,17 +45,6 @@ int pop(Queue* queue, int* error){
     return result;
 }
 
-void printQueue(Queue* queue){
-    Elem* p = queue->BegQ;
-
-    while(p != NULL){     
-        printf("%d ",p->inf);
-        p = p->link;
-    }
-
-    printf("\n");
-}
-
 void clearQueue(Queue *queue){
     int error = 0;
     while(!error){
@@ -64,10 +52,20 @@ void clearQueue(Queue *queue){
     }
 }
 
-int SizeQueue(Queue* queue){
-    int count = 0;
-    for(Elem* p = queue->BegQ; p != NULL; p = p->link){
-        count++;
+int MergeQueue(Queue* queue_from,Queue* queue_to){
+    int error = 0;
+    int current_inf;
+    while(1){
+        current_inf = pop(queue_from, &error);
+        if(error){
+            break;
+        }
+
+        if(push(queue_to,current_inf)){
+            return 1;
+        }  
+        
     }
-    return count;
+
+    return 0;
 }

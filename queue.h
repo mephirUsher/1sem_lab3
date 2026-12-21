@@ -11,9 +11,7 @@ typedef struct Queue{
 
 int push(Queue* queue, int new_inf);
 int pop(Queue* queue, int* error);
-void printQueue(Queue* queue);
 void clearQueue(Queue *queue);
-int SizeQueue(Queue* queue);
-
+int MergeQueue(Queue* queue_from,Queue* queue_to);
 
 
