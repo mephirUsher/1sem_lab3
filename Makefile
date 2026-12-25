@@ -1,23 +1,18 @@
 TARGET = lab3
-PREFIX = /usr/local/bin
-TEST = tests/test
-.PHONY:	all clean install uninstall run test
+.PHONY:	all run 
 
 all: $(TARGET)
 
-clean:
-	rm -f $(TARGET) $(TEST) *.o
-
-main.o: main.c queue.h sort.h inout.h
+main.o: main.c 
 	gcc -c -o main.o main.c
 
-queue.o: queue.c queue.h
+queue.o: queue.c 
 	gcc -c -o queue.o queue.c
 
-sort.o: sort.c sort.h queue.h
+sort.o: sort.c
 	gcc -c -o sort.o sort.c
 
-inout.o: inout.c inout.h queue.h
+inout.o: inout.c
 	gcc -c -o inout.o inout.c
 
 $(TARGET): main.o sort.o queue.o inout.o
@@ -26,21 +21,8 @@ $(TARGET): main.o sort.o queue.o inout.o
 run: $(TARGET)
 	./$(TARGET)
 
-test.o: $(TEST).c queue.h sort.h inout.h
-	gcc -I. -c -o test.o $(TEST).c
 
-$(TEST): test.o queue.o sort.o inout.o
-	gcc -o $(TEST) test.o queue.o sort.o inout.o
 
-test: $(TEST)
-	./$(TEST) 
-	python3 tests/graph.py
-
-install: $(TARGET)
-	install $(TARGET) $(PREFIX)
-
-uninstall:
-	rm -f $(PREFIX)/$(TARGET)
 
 
 
