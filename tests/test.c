@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <time.h>
-#include "queue.h"
-#include "sort.h"
-#include "inout.h"
+#include "../queue.h"
+#include "../sort.h"
+#include "../inout.h"
 #include <stdlib.h>
 #define SizeOFCount 15
 int WriteInTime(FILE* data, FILE* time, int count){
@@ -52,7 +52,7 @@ int main(){
         return 1;
     }
     printf("Тест запустился\n");
-    for(int j = 0; j < 50;j++){
+
     for(int i =0; i < SizeOFCount;i++){
         data = fopen("tests/data.txt","w+");
         if(data == NULL){
@@ -67,7 +67,7 @@ int main(){
         }
 
     }
-}
+
     fclose(time);
     printf("Тест завершился\n");
     return 0;
