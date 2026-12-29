@@ -1,5 +1,4 @@
 TARGET = lab3o
-TEST = tests/benchmark
 .PHONY:	all run 
 
 all: $(TARGET)
