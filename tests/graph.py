@@ -4,38 +4,53 @@ import matplotlib.pyplot as plt
 sizes, selection, quick = np.loadtxt("tests/time.txt", delimiter=",", unpack=True)
 
 n = np.unique(sizes)
-x = np.linspace(0, max(n), 501)
+x = np.linspace(min(n), max(n), 500)
 
-selection_avg = []
-quick_avg = []
 
-for size in n:
-    selection_avg.append(np.mean(selection[sizes == size]) * 1000)
-    quick_avg.append(np.mean(quick[sizes == size]) * 1000)
+def draw(times, color, name, model, curve, formula):
+    avg = []
+    errors = []
 
-square = n ** 2
-logarithm = n * np.log2(np.maximum(n, 1))
+    for size in n:
+        values = times[sizes == size] * 1000
+        avg.append(np.mean(values))
 
-c1 = np.sum(square * selection_avg) / np.sum(square ** 2)
-c2 = np.sum(logarithm * quick_avg) / np.sum(logarithm ** 2)
+        if len(values) > 1:
+            error = np.std(values, ddof=1) / np.sqrt(len(values))
+        else:
+            error = np.nan
+
+        errors.append(error)
+
+    c = np.sum(model * avg) / np.sum(model ** 2)
+    plt.plot(x, c * curve, "--", color=color, label=formula)
+
+    A = np.column_stack((model, n, np.ones(len(n))))
+    a, b, d = np.linalg.lstsq(A, avg, rcond=None)[0]
+
+    y = a * curve + b * x + d
+
+    plt.plot(x, y, color=color,
+        label=name + " — по замерам")
+
+    plt.errorbar(n, avg, yerr=np.array(errors), fmt="o", capsize=4,
+                 color=color, label=name)
+
 
 plt.figure(figsize=(11, 7))
 
-plt.plot(x, c1 * x ** 2, "--", color="tab:blue", label="Теория: c₁·n²")
-plt.plot(x, c2 * x * np.log2(np.maximum(x, 1)), "--",
-         color="tab:red", label="Теория: c₂·n·log₂ n")
+draw(selection, "tab:blue", "Прямой выбор",
+     n ** 2, x ** 2, "Теория: c₁·n²")
 
-plt.scatter(n, selection_avg, color="tab:blue", s=46,
-            label="Прямой выбор", zorder=3)
-plt.scatter(n, quick_avg, color="tab:red", s=38,
-            label="Быстрая сортировка", zorder=3)
+draw(quick, "tab:red", "Быстрая сортировка",
+     n * np.log2(n), x * np.log2(x), "Теория: c₂·n·log₂ n")
 
-plt.title("Прямой выбор и быстрая сортировка", fontsize=15)
-plt.xlabel("Количество элементов", fontsize=12)
-plt.ylabel("Время одной сортировки, мс", fontsize=12)
+plt.title("Случайный ряд: прямой выбор и быстрая сортировка")
+plt.xlabel("Количество элементов")
+plt.ylabel("Время одной сортировки, мс")
 plt.xlim(left=0)
 plt.ylim(bottom=0)
 plt.grid(alpha=0.3)
-plt.legend(loc="upper left", fontsize=11)
+plt.legend(loc="upper left")
 plt.tight_layout()
 plt.show()

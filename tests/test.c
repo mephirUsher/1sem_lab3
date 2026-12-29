@@ -4,7 +4,7 @@
 #include "../sort.h"
 #include "../inout.h"
 #include <stdlib.h>
-#define SizeOFCount 15
+#define SizeOFCount 13
 int WriteInTime(FILE* data, FILE* time, int count){
     int error = 0;
     Queue queue = {NULL,NULL};
@@ -42,7 +42,7 @@ int main(){
     srand((unsigned int)time(NULL));
     int sizes[SizeOFCount] = 
     {   
-    5, 7, 9, 12, 16,
+    5, 8, 12,
     20, 25, 30, 35, 40,
     50, 60, 70, 85, 100    
     };
@@ -52,20 +52,21 @@ int main(){
         return 1;
     }
     printf("Тест запустился\n");
+    for(int j = 0; j < 50; j++){
+        for(int i = 0; i < SizeOFCount;i++){
+            data = fopen("tests/data.txt","w+");
+            if(data == NULL){
+                fclose(time);
+                return 1;
+            }
+            int error = WriteInTime(data,time,sizes[i]);
+            fclose(data);
+            if(error){
+                fclose(time);
+                return 1;
+            }
 
-    for(int i =0; i < SizeOFCount;i++){
-        data = fopen("tests/data.txt","w+");
-        if(data == NULL){
-            fclose(time);
-            return 1;
         }
-        int error = WriteInTime(data,time,sizes[i]);
-        fclose(data);
-        if(error){
-            fclose(time);
-            return 1;
-        }
-
     }
 
     fclose(time);

@@ -1,4 +1,5 @@
-TARGET = lab3
+TARGET = lab3o
+TEST = tests/benchmark
 .PHONY:	all run 
 
 all: $(TARGET)
@@ -20,6 +21,9 @@ $(TARGET): main.o sort.o queue.o inout.o
 
 run: $(TARGET)
 	./$(TARGET)
+
+
+
 
 
 
